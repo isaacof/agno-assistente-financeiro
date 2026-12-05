@@ -12,6 +12,83 @@ coordenador com 5 agentes especialistas, RAG sobre relatórios, SQLite
 > (ver "Correções de API" abaixo); aqui tudo foi verificado contra o
 > **Agno 3.3.0 instalado**.
 
+## Usar de graça (R$ 0)
+
+O projeto foi desenhado para custar **zero**: nada aqui exige cartão nem
+assinatura. O que é grátis, o que não é, e o limite honesto de cada um:
+
+| Recurso | Opção grátis (padrão) | Limite honesto |
+| --- | --- | --- |
+| LLM — chat com a equipe | Groq, plano gratuito (`GROQ_API_KEY`) | Tem limites de uso (requisições/tokens por minuto e por dia); os números mudam — confira no console da Groq. Se estourar, a API devolve erro de limite e basta esperar. |
+| LLM — 100% local | Ollama (`MODEL_PROVIDER=ollama`, modelo `llama3.1:8b`) | Precisa instalar o Ollama, baixar o modelo (~4,7 GB) e ter RAM/CPU; responde mais devagar que a nuvem e não usa a internet. |
+| RAG — embeddings | Modelo ONNX local `all-MiniLM-L6-v2` (384 dimensões) | Download único de ~80 MB na primeira ingestão; depois, tudo offline. |
+| Interface web | Gradio local (`python -m app.ui`) ou Hugging Face Spaces (CPU gratuito) | O Space gratuito **dorme quando fica sem uso** e demora alguns segundos para acordar. |
+| Site de demonstração | GitHub Pages (grátis) | **Site estático: não roda o agente Python.** É só a vitrine + demo de cálculos offline (abaixo). |
+| Cotações e notícias | YFinance e DuckDuckGo (gratuitos) | Dependem dos serviços externos. |
+| Agenda e Slack | Google Calendar e Slack (contas gratuitas) | Opcionais; sem eles, o projeto degrada com elegância. |
+
+**Não precisa mais de chave paga da OpenAI:** a OpenAI virou opcional
+(modelo alternativo e embeddings alternativos). Com o padrão, o único
+cadastro necessário é a chave **gratuita** da Groq — e mesmo ela é
+dispensável se você usar o Ollama local.
+
+### Rodar localmente (PC)
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -e ".[dev,google,web]"   # web = interface Gradio
+cp .env.example .env        # coloque só a GROQ_API_KEY (grátis)
+.venv/bin/python -m app.main --check
+.venv/bin/python -m app.main --ingest   # RAG local, sem chave da OpenAI
+.venv/bin/python -m app.main --pergunta "Qual foi o lucro líquido da Petrobras no relatório de exemplo?"
+```
+
+### Interface web local (celular e PC na mesma rede)
+
+```bash
+.venv/bin/pip install -e ".[web]"
+.venv/bin/python -m app.ui        # ou: make ui — abre em http://localhost:7860
+```
+
+A UI tem chat com a equipe, ferramentas offline (cálculos e carteira, sem
+chave) e o status da configuração. Sem `GROQ_API_KEY`, o chat explica o
+que falta e as ferramentas offline continuam funcionando. No celular,
+abra o endereço da UI no navegador enquanto estiver na mesma rede Wi-Fi
+do PC (troque `localhost` pelo IP do PC).
+
+### Hugging Face Spaces (grátis, para usar do celular e do PC)
+
+1. Crie uma conta gratuita em https://huggingface.co e um Space em
+   https://huggingface.co/new-space (SDK **Gradio**, hardware **CPU basic — gratuito**).
+2. Suba os arquivos deste repositório para o Space (ou conecte o repositório GitHub).
+3. Use o arquivo `spaces/README.md` como o README do Space (ele já aponta
+   para `huggingface_app.py` e declara o SDK Gradio).
+4. Em **Settings → Secrets** do Space, adicione `GROQ_API_KEY` com a chave
+   gratuita da Groq. **Nunca** coloque a chave no código nem no repositório.
+5. O Space sobe sozinho e dá um link (`https://huggingface.co/spaces/<você>/<space>`)
+   que abre no celular e no PC.
+
+Limites do plano gratuito: o Space dorme após um tempo sem uso (acorda em
+alguns segundos no próximo acesso) e a CPU gratuita é modesta — o chat
+responde, mas sem a velocidade de um servidor pago. As dependências do
+Space estão em `requirements.txt` (espelho do `pyproject.toml`, sem os
+extras `google`/`ollama` — no Space a agenda fica em modo degradado).
+
+### GitHub Pages (grátis, site de demonstração)
+
+O site em `docs/` (vitrine + demo interativa de cálculos, 100% estático,
+sem backend e sem chaves) é publicado pelo GitHub Pages:
+
+1. No repositório, vá em **Settings → Pages**.
+2. Em **Build and deployment → Source**, escolha **Deploy from a branch**.
+3. Em **Branch**, escolha **main** e a pasta **/docs**. Salve.
+4. O site fica em `https://isaacof.github.io/agno-assistente-financeiro/`.
+
+Lembrete importante: o Pages **não executa Python** — ele só serve o site
+estático. O agente ao vivo mora no Hugging Face Space (ou na UI local).
+O link do Space no site está marcado como "em breve": depois de criar o
+Space, troque o texto em `docs/index.html` pela URL dele.
+
 ## Arquitetura
 
 ```mermaid
@@ -46,10 +123,11 @@ agno-assistente-financeiro/
 ├── app/
 │   ├── config.py          # Settings (pydantic-settings, só env vars, sem segredos)
 │   ├── db.py              # SqliteDb do Agno + carteira SQLAlchemy (holdings)
-│   ├── knowledge.py       # RAG: Knowledge + ChromaDb + OpenAIEmbedder
-│   ├── agents.py          # os 5 agentes especialistas
+│   ├── knowledge.py       # RAG: Knowledge + ChromaDb + embeddings locais (ou OpenAI)
+│   ├── agents.py          # os 5 agentes especialistas (Groq/OpenAI/Ollama)
 │   ├── team.py            # Team coordenador
 │   ├── main.py            # CLI: --check / --ingest / --demo / --pergunta / --interativo
+│   ├── ui.py              # interface web Gradio (chat + ferramentas offline + status)
 │   └── tools/
 │       ├── custom.py      # celsius_para_fahrenheit, calcular_variacao_percentual, juros compostos
 │       ├── portfolio.py   # tools da carteira (adicionar/listar/buscar/remover/valor)
@@ -58,8 +136,13 @@ agno-assistente-financeiro/
 ├── scripts/
 │   ├── demo.py            # demo offline (sem LLM, sem chaves)
 │   └── ingest.py          # ingestão dos docs de exemplo no RAG
+├── docs/                  # site estático (GitHub Pages): vitrine + demo offline em JS
+├── spaces/
+│   └── README.md          # README do Hugging Face Space (frontmatter Gradio)
+├── huggingface_app.py     # entrada do Hugging Face Space (app_file)
+├── requirements.txt       # dependências do Space (espelho do pyproject.toml)
 ├── data/docs/             # relatórios de EXEMPLO (dados fictícios, marcados como tal)
-├── tests/                 # pytest, sem LLM e sem rede (18 testes)
+├── tests/                 # pytest, sem LLM e sem rede
 ├── pyproject.toml
 ├── Makefile
 └── .env.example
@@ -79,20 +162,25 @@ python3 -m venv .venv
 .venv/bin/python -m pytest -q
 .venv/bin/python scripts/demo.py        # ou: make demo
 
-# 4. Configurar chaves e rodar de verdade
-cp .env.example .env   # preencha as chaves (ver tabela abaixo)
-.venv/bin/python -m app.main --ingest
+# 4. Configurar chaves e rodar de verdade (só a Groq gratuita, ou Ollama local)
+cp .env.example .env   # preencha a GROQ_API_KEY gratuita (ver tabela abaixo)
+.venv/bin/python -m app.main --ingest   # RAG local — não precisa de chave da OpenAI
 .venv/bin/python -m app.main --pergunta "Qual foi o lucro líquido da Petrobras no relatório de exemplo?"
 .venv/bin/python -m app.main --interativo
+
+# 5. Interface web (opcional, grátis)
+.venv/bin/pip install -e ".[web]"
+.venv/bin/python -m app.ui   # ou: make ui — http://localhost:7860
 ```
 
 ## O que precisa de chave/credencial
 
 | Recurso | Variável / arquivo | Sem ele, o que acontece |
 | --- | --- | --- |
-| Modelo Groq (padrão) | `GROQ_API_KEY` | `--pergunta`/`--interativo` recusam e explicam; `--check`, testes e demo funcionam |
-| Modelo OpenAI (alternativa) | `OPENAI_API_KEY` + `MODEL_PROVIDER=openai` | idem |
-| RAG (embeddings) | `OPENAI_API_KEY` | `--ingest` recusa; agente de relatórios fica sem base |
+| Modelo Groq (padrão, **grátis**) | `GROQ_API_KEY` | `--pergunta`/`--interativo` e o chat da UI recusam e explicam; `--check`, testes e demo funcionam |
+| Modelo Ollama (local, **grátis**) | `MODEL_PROVIDER=ollama` + Ollama instalado + `ollama pull llama3.1:8b` | sem o servidor Ollama rodando, o chat falha com erro explicando o que falta |
+| Modelo OpenAI (alternativa, **pago**) | `OPENAI_API_KEY` + `MODEL_PROVIDER=openai` | idem |
+| RAG (embeddings) | **nada — local por padrão** (`EMBEDDINGS_PROVIDER=local`) | `--ingest` funciona sem chave; só o modo `openai` exige `OPENAI_API_KEY` |
 | Notícias Tavily (opcional) | `TAVILY_API_KEY` | notícias usam só DuckDuckGo |
 | Slack (opcional) | `SLACK_TOKEN` | mensageiro usa só o offline local |
 | Google Calendar (opcional) | `credentials.json` (+ `token.json` gerado no 1º uso) | agente de agenda avisa que não está conectado e **não quebra** |
@@ -103,8 +191,14 @@ Nenhum segredo vai para o git: `.env`, `credentials.json`, `token.json`,
 ## RAG
 
 - `Knowledge` + `ChromaDb` persistente em `data/chromadb/`, coleção
-  `empresas_relatorios`, embeddings `text-embedding-3-small`,
-  busca híbrida (`SearchType.hybrid`) quando suportada.
+  `empresas_relatorios`, **embeddings locais por padrão** (ONNX
+  `all-MiniLM-L6-v2`, 384 dimensões, grátis, sem chave), busca híbrida
+  (`SearchType.hybrid`) quando suportada.
+- Para usar embeddings da OpenAI em vez dos locais (pago):
+  `EMBEDDINGS_PROVIDER=openai` + `OPENAI_API_KEY`.
+- **Ao trocar o provedor de embeddings, apague `data/chromadb/` e ingira
+  de novo**: uma coleção criada com 1536 dimensões (OpenAI) não aceita
+  vetores de 384 (local) e vice-versa.
 - Ingestão idempotente: `python -m app.main --ingest`
   (`skip_if_exists=True` — rodar 2x não duplica).
 - Documentos em `data/docs/`: relatórios de **exemplo, com números
@@ -145,23 +239,60 @@ Além disso, os kwargs de memória (`enable_agentic_memory` etc.) só são
 passados se a classe instalada os aceitar (`app/agents.py::_memory_kwargs`),
 para o código não quebrar numa próxima versão do Agno.
 
+## Interface web (Gradio)
+
+`app/ui.py` — 3 abas, em pt-BR:
+
+1. **Conversar com a Equipe** — chat com o Team. Precisa de LLM (Groq
+   gratuito ou Ollama local); sem ele, a aba explica o que falta.
+2. **Ferramentas offline** — conversão de temperatura, variação %,
+   juros compostos e carteira SQLite. Funcionam sem chave e sem rede.
+3. **Status e RAG** — o que está configurado e o botão de ingestão dos
+   documentos de exemplo (embeddings locais, grátis).
+
+```bash
+.venv/bin/pip install -e ".[web]"
+.venv/bin/python -m app.ui   # http://localhost:7860
+```
+
+Para publicar a mesma UI de graça, veja "Hugging Face Spaces" na seção
+"Usar de graça (R$ 0)".
+
+## Site estático (GitHub Pages)
+
+`docs/` — vitrine do projeto + demo interativa em JavaScript puro
+(as mesmas contas de `scripts/demo.py`), sem build, sem backend e sem
+chaves. Ative em **Settings → Pages** (branch `main`, pasta `/docs`) —
+ver o passo a passo na seção "Usar de graça (R$ 0)".
+
 ## Testes
 
 ```bash
-.venv/bin/python -m pytest -q   # 18 testes, sem LLM e sem rede
+.venv/bin/python -m pytest -q   # sem LLM e sem rede (o embedder local usa o modelo em cache)
 ```
 
 Cobrem: tools customizadas, carteira SQLite (CRUD + valor total),
-mensageiro offline (envio, limite, validação) e configuração
-(padrões, ausência de chaves, segredos fora do relatório de status).
+mensageiro offline (envio, limite, validação), configuração
+(padrões, ausência de chaves, segredos fora do relatório de status),
+modo grátis (embedder local 384 dimensões, RAG local de verdade,
+Ollama sem pacote, funções offline da UI).
 
 ## Limitações conhecidas
 
-- Sem `GROQ_API_KEY`/`OPENAI_API_KEY` não há chamada ao LLM: `--check`,
-  testes e demo foram executados; perguntas ao vivo não foram testadas
-  aqui e precisam da chave da Clara.
-- Sem `OPENAI_API_KEY` não há ingestão nem busca no RAG (embeddings).
+- Sem `GROQ_API_KEY`/`OPENAI_API_KEY` e sem Ollama local não há chamada
+  ao LLM: `--check`, testes e demo foram executados; perguntas ao vivo
+  não foram testadas aqui e precisam da chave gratuita da Groq (ou do
+  Ollama). O plano gratuito da Groq tem limites de uso (ver console).
+- O RAG local baixa o modelo de embeddings (~80 MB) uma única vez na
+  primeira ingestão — precisa de internet nessa hora; depois, é offline.
 - O Google Calendar precisa do OAuth do Google Cloud (`credentials.json`);
   sem ele, o agente só explica a limitação.
 - `YFinanceTools` e `DuckDuckGoTools` dependem de serviços externos
   (Yahoo Finance / DuckDuckGo) e podem falhar sem rede.
+- O GitHub Pages serve só o site estático (`docs/`): ele **não executa**
+  o agente Python. O agente ao vivo mora no Hugging Face Space (CPU
+  gratuito, que dorme quando fica sem uso) ou na UI local.
+- O Ollama local não foi testado aqui (não há servidor Ollama neste
+  ambiente): o código usa o `Ollama` do Agno 3.3.0, verificado no pacote
+  instalado, e falha com mensagem clara se o pacote `ollama` ou o
+  servidor estiverem ausentes.

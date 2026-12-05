@@ -1,4 +1,15 @@
-"""RAG: Knowledge + ChromaDB persistente + embeddings OpenAI.
+"""RAG: Knowledge + ChromaDB persistente + embeddings.
+
+Embeddings padrão (grátis, sem chave): modelo local ONNX
+``all-MiniLM-L6-v2`` (384 dimensões), via a função de embedding padrão do
+ChromaDB. O modelo (~80 MB) é baixado uma única vez, na primeira ingestão,
+e fica em cache no computador — depois disso tudo roda offline.
+``EMBEDDINGS_PROVIDER=openai`` volta a usar ``OpenAIEmbedder``
+(``text-embedding-3-small``) quando há ``OPENAI_API_KEY``.
+
+ATENÇÃO ao trocar de provedor de embeddings: uma coleção ChromaDB criada
+com 1536 dimensões (OpenAI) não aceita vetores de 384 dimensões (local) e
+vice-versa. Ao trocar, apague a pasta ``data/chromadb/`` e ingira de novo.
 
 Evolução do arquivo agent_finance_rag_3_195i.py da Clara, com correções:
 - `chunck_strategy` (erro de digitação nos arquivos antigos) não existe:
@@ -14,8 +25,10 @@ Evolução do arquivo agent_finance_rag_3_195i.py da Clara, com correções:
 from __future__ import annotations
 
 import inspect
+from dataclasses import dataclass, field
+from typing import Any
 
-from agno.knowledge.embedder.openai import OpenAIEmbedder
+from agno.knowledge.embedder.base import Embedder
 from agno.knowledge.knowledge import Knowledge
 from agno.knowledge.reader.markdown_reader import MarkdownReader
 from agno.vectordb.chroma import ChromaDb
@@ -24,14 +37,72 @@ from agno.vectordb.search import SearchType
 from app.config import Settings, get_settings
 
 
+@dataclass
+class LocalEmbedder(Embedder):
+    """Embedder local e gratuito, sem chave e sem nuvem.
+
+    Usa a função de embedding padrão do ChromaDB (ONNX MiniLM-L6-v2,
+    384 dimensões). O modelo é baixado uma vez (~80 MB) na primeira
+    chamada e fica em cache (``~/.cache/chroma/``); depois, tudo é local.
+
+    Implementa a interface mínima que o Agno espera de um Embedder
+    (``get_embedding`` + variantes assíncronas e com uso).
+    """
+
+    dimensions: int = 384
+    _ef: Any = field(default=None, repr=False)
+
+    def _get_ef(self):
+        if self._ef is None:
+            from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
+
+            self._ef = DefaultEmbeddingFunction()
+        return self._ef
+
+    def get_embedding(self, text: str) -> list[float]:
+        return [float(v) for v in self._get_ef()([text])[0]]
+
+    def get_embedding_and_usage(self, text: str):
+        return self.get_embedding(text), None
+
+    def get_embeddings(self, texts: list[str]) -> list[list[float]]:
+        return [[float(v) for v in emb] for emb in self._get_ef()(texts)]
+
+    async def async_get_embedding(self, text: str) -> list[float]:
+        return self.get_embedding(text)
+
+    async def async_get_embedding_and_usage(self, text: str):
+        return self.get_embedding(text), None
+
+
+def build_embedder(settings: Settings | None = None) -> Embedder:
+    """Escolhe o embedder conforme EMBEDDINGS_PROVIDER (padrão: local)."""
+    s = settings or get_settings()
+    if s.embeddings_provider == "openai":
+        if not s.openai_api_key:
+            raise ValueError(
+                "EMBEDDINGS_PROVIDER=openai exige OPENAI_API_KEY. "
+                "Sem chave, use o padrão EMBEDDINGS_PROVIDER=local (grátis)."
+            )
+        from agno.knowledge.embedder.openai import OpenAIEmbedder
+
+        return OpenAIEmbedder(id="text-embedding-3-small")
+    if s.embeddings_provider not in ("local",):
+        raise ValueError(
+            f"EMBEDDINGS_PROVIDER inválido: {s.embeddings_provider!r}. "
+            "Use 'local' (grátis) ou 'openai'."
+        )
+    return LocalEmbedder()
+
+
 def build_knowledge(settings: Settings | None = None) -> Knowledge:
-    """Cria o Knowledge com ChromaDB persistente e embeddings OpenAI."""
+    """Cria o Knowledge com ChromaDB persistente e embeddings locais (padrão)."""
     s = settings or get_settings()
     s.ensure_data_dir()
     chroma_kwargs: dict = {
         "collection": s.knowledge_collection,
         "path": str(s.chroma_path),
-        "embedder": OpenAIEmbedder(id="text-embedding-3-small"),
+        "embedder": build_embedder(s),
         "persistent_client": True,
     }
     # Busca híbrida, se o ChromaDb instalado suportar o parâmetro.

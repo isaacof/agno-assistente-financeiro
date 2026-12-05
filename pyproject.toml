@@ -33,6 +33,12 @@ google = [
     "google-auth>=2.0",
     "google-auth-oauthlib>=1.0",
 ]
+web = [
+    "gradio>=5.0",  # interface web (app/ui.py) + Hugging Face Spaces
+]
+ollama = [
+    "ollama>=0.4",  # cliente do Ollama local (MODEL_PROVIDER=ollama)
+]
 dev = [
     "pytest>=8.0",
 ]

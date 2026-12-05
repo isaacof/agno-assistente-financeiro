@@ -38,10 +38,34 @@ from app.tools.calendar_tools import build_calendar_tools, calendar_status
 
 
 def make_model(settings: Settings | None = None):
-    """Modelo padrão: Groq (openai/gpt-oss-20b). Alternativa via env: OpenAI."""
+    """Modelo padrão: Groq (openai/gpt-oss-20b, plano gratuito).
+
+    Alternativas via env:
+    - MODEL_PROVIDER=openai → OpenAIChat (precisa de OPENAI_API_KEY, pago)
+    - MODEL_PROVIDER=ollama → Ollama local (grátis, sem chave; precisa do
+      Ollama instalado/rodando e do modelo baixado, ex.:
+      `ollama pull llama3.1:8b`. Exige o pacote `ollama`
+      (`pip install -e ".[ollama]"`).
+    """
     s = settings or get_settings()
     if s.model_provider == "openai":
         return OpenAIChat(id=s.model_id)
+    if s.model_provider == "ollama":
+        try:
+            from agno.models.ollama import Ollama
+        except ImportError as exc:
+            raise RuntimeError(
+                "MODEL_PROVIDER=ollama exige o pacote `ollama`: "
+                "rode `pip install -e \".[ollama]\"` e instale o Ollama "
+                "(https://ollama.com), depois `ollama pull "
+                f"{s.ollama_model_id}`."
+            ) from exc
+        return Ollama(id=s.ollama_model_id, host=s.ollama_host, options={"temperature": 0.2})
+    if s.model_provider != "groq":
+        raise ValueError(
+            f"MODEL_PROVIDER inválido: {s.model_provider!r}. "
+            "Use 'groq' (grátis), 'openai' ou 'ollama' (local, grátis)."
+        )
     return Groq(id=s.model_id, temperature=0.2)
 
 

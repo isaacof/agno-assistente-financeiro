@@ -16,6 +16,14 @@ def test_sem_chaves_por_padrao(monkeypatch):
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     s = Settings()
     assert s.llm_available is False
+    # RAG agora é grátis por padrão (embeddings locais): funciona sem chave.
+    assert s.embeddings_provider == "local"
+    assert s.rag_available is True
+
+
+def test_rag_openai_exige_chave(monkeypatch):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    s = Settings(embeddings_provider="openai")
     assert s.rag_available is False
 
 

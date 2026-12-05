@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Assistente Financeiro Multiagente com Agno: 5 agentes (RAG, cotações, notícias, agenda e mensagens). Grátis por padrão — Groq gratuito ou Ollama local, embeddings locais.">
+  <title>Assistente Financeiro Multiagente — Agno, grátis</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-interno">
+      <span class="logo">💰 <strong>Assistente Financeiro</strong></span>
+      <nav>
+        <a href="#demo">Demo offline</a>
+        <a href="#arquitetura">Arquitetura</a>
+        <a href="#agentes">Agentes</a>
+        <a href="#gratis">Grátis</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container">
+        <p class="selo">🤖 Agno 3.3.0 &nbsp;•&nbsp; Python &nbsp;•&nbsp; R$ 0 por padrão</p>
+        <h1>Uma equipe de 5 agentes de IA para suas finanças</h1>
+        <p class="subtitulo">
+          Relatórios com RAG, cotações da B3, notícias, Google Agenda e mensagens —
+          num único projeto arquitetado, testado e <strong>grátis por padrão</strong>:
+          Groq no plano gratuito ou Ollama local, embeddings locais, sem chave da OpenAI.
+        </p>
+        <div class="botoes">
+          <a class="botao botao-primario" href="https://github.com/isaacof/agno-assistente-financeiro" target="_blank" rel="noopener">Ver o código no GitHub</a>
+          <a class="botao botao-secundario" href="#demo">Testar a demo offline ↓</a>
+        </div>
+        <p class="aviso">
+          ⚠️ Este site é só a vitrine: o GitHub Pages não roda o agente em Python.
+          Para conversar com a equipe, use o <strong>Hugging Face Space</strong> (grátis):
+          <span class="em-breve">link do Space — em breve, configure o Space</span>
+        </p>
+      </div>
+    </section>
+
+    <section id="demo" class="secao">
+      <div class="container">
+        <h2>🧮 Demo offline — funciona aqui, sem chave e sem servidor</h2>
+        <p>As mesmas contas do projeto (<code>app/tools/custom.py</code> e a carteira SQLite).
+        Tudo roda no seu navegador, nada é enviado para lugar nenhum.</p>
+
+        <div class="grade-demo">
+          <article class="cartao">
+            <h3>🌡️ Celsius → Fahrenheit</h3>
+            <label>Temperatura (°C)
+              <input id="temp-c" type="number" value="25" step="any">
+            </label>
+            <p class="resultado" id="out-celsius">25 °C = 77 °F</p>
+          </article>
+
+          <article class="cartao">
+            <h3>📈 Variação percentual</h3>
+            <label>Valor inicial (R$)
+              <input id="var-inicial" type="number" value="100" step="any">
+            </label>
+            <label>Valor final (R$)
+              <input id="var-final" type="number" value="110" step="any">
+            </label>
+            <p class="resultado" id="out-variacao">Variação: +10%</p>
+          </article>
+
+          <article class="cartao">
+            <h3>💵 Juros compostos</h3>
+            <label>Valor inicial (R$)
+              <input id="juros-valor" type="number" value="1000" step="any">
+            </label>
+            <label>Taxa (% ao mês)
+              <input id="juros-taxa" type="number" value="1" step="any">
+            </label>
+            <label>Meses
+              <input id="juros-meses" type="number" value="12" step="1" min="0">
+            </label>
+            <p class="resultado" id="out-juros">Montante: R$ 1.126,83</p>
+          </article>
+
+          <article class="cartao">
+            <h3>🧺 Carteira de exemplo</h3>
+            <label>PETR4 — quantidade
+              <input id="carteira-petr-qtd" type="number" value="100" step="any" min="0">
+            </label>
+            <label>PETR4 — preço médio (R$)
+              <input id="carteira-petr-preco" type="number" value="38.50" step="any" min="0">
+            </label>
+            <label>VALE3 — quantidade
+              <input id="carteira-vale-qtd" type="number" value="50" step="any" min="0">
+            </label>
+            <label>VALE3 — preço médio (R$)
+              <input id="carteira-vale-preco" type="number" value="62.00" step="any" min="0">
+            </label>
+            <p class="resultado" id="out-carteira">Total: R$ 6.950,00</p>
+            <button id="btn-exemplo" type="button">Restaurar valores do exemplo</button>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="arquitetura" class="secao secao-escura">
+      <div class="container">
+        <h2>🏗️ Arquitetura</h2>
+        <p>Um <code>Team</code> coordenador roteia cada pedido para o especialista certo.
+        O diagrama abaixo é o mesmo do README.</p>
+        <div class="diagrama" aria-label="Diagrama da arquitetura">
+          <div class="no no-usuario">👤 Usuário</div>
+          <div class="seta">↓</div>
+          <div class="no no-team">Team “Equipe Financeira”<span>app/team.py — coordena e consolida</span></div>
+          <div class="seta">↓</div>
+          <div class="linha-agentes">
+            <div class="no">📄 Relatórios<span>RAG: Knowledge + ChromaDB</span></div>
+            <div class="no">📊 Cotações<span>YFinance + carteira SQLite</span></div>
+            <div class="no">📰 Notícias<span>DuckDuckGo (+ Tavily)</span></div>
+            <div class="no">📅 Agendador<span>Google Calendar</span></div>
+            <div class="no">✉️ Mensageiro<span>Slack + offline local</span></div>
+          </div>
+          <div class="seta">↓</div>
+          <div class="linha-base">
+            <div class="no no-base">🗄️ SqliteDb (Agno)<span>data/agents.db — sessões e histórico</span></div>
+            <div class="no no-base">🧺 Carteira SQLite<span>holdings</span></div>
+            <div class="no no-base">📚 RAG local<span>ONNX MiniLM-L6-v2, grátis</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="agentes" class="secao">
+      <div class="container">
+        <h2>👥 Os 5 agentes</h2>
+        <div class="grade-agentes">
+          <article class="cartao">
+            <h3>📄 analista_relatorios</h3>
+            <p>Responde sobre balanço, DRE, lucro e CAPEX <strong>só com base nos documentos</strong> do RAG. Se não estiver nos documentos, diz que não sabe — não inventa números.</p>
+          </article>
+          <article class="cartao">
+            <h3>📊 analista_cotacoes</h3>
+            <p>Busca preços atuais com YFinance, calcula variação e gerencia a carteira SQLite (adicionar, listar, remover, valor total).</p>
+          </article>
+          <article class="cartao">
+            <h3>📰 analista_noticias</h3>
+            <p>Pesquisa notícias na web (DuckDuckGo, Tavily opcional) com data e fonte. Rumor não vira fato.</p>
+          </article>
+          <article class="cartao">
+            <h3>📅 agendador</h3>
+            <p>Cria e consulta eventos no Google Calendar, checando conflitos antes. Sem credenciais, explica o que falta em vez de quebrar.</p>
+          </article>
+          <article class="cartao">
+            <h3>✉️ mensageiro</h3>
+            <p>Envia resumos e avisos via Slack (se configurado) ou pelo mensageiro offline local, guardado em SQLite.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="gratis" class="secao secao-escura">
+      <div class="container">
+        <h2>💸 Usar de graça (R$ 0)</h2>
+        <div class="tabela-responsiva">
+          <table>
+            <thead>
+              <tr><th>Recurso</th><th>Como fica grátis</th><th>Limite honesto</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>LLM (chat)</td><td>Groq, plano gratuito</td><td>Tem limites de uso; confira no console da Groq</td></tr>
+              <tr><td>LLM local</td><td>Ollama (llama3.1:8b) no seu PC</td><td>Precisa baixar o modelo e ter RAM/CPU; sem nuvem</td></tr>
+              <tr><td>RAG / embeddings</td><td>Modelo ONNX local (all-MiniLM-L6-v2)</td><td>Download único de ~80 MB na primeira ingestão</td></tr>
+              <tr><td>Interface web</td><td>Gradio local ou Hugging Face Spaces (CPU grátis)</td><td>O Space gratuito dorme quando fica sem uso</td></tr>
+              <tr><td>Este site</td><td>GitHub Pages (grátis)</td><td>Site estático: não roda o agente Python</td></tr>
+              <tr><td>Cotações e notícias</td><td>YFinance e DuckDuckGo (gratuitos)</td><td>Dependem dos serviços externos</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <strong>Não precisa mais de chave paga da OpenAI:</strong> ela virou opcional.
+          O passo a passo completo (rodar local, subir o Space, ativar o Pages e usar
+          no celular e no PC) está no
+          <a href="https://github.com/isaacof/agno-assistente-financeiro#usar-de-graça-r-0">README do projeto</a>.
+        </p>
+        <div class="botoes">
+          <a class="botao botao-primario" href="https://github.com/isaacof/agno-assistente-financeiro" target="_blank" rel="noopener">Código-fonte no GitHub</a>
+          <a class="botao botao-secundario" href="#" onclick="return false;" aria-disabled="true">Hugging Face Space — em breve</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Assistente Financeiro Multiagente com Agno • Projeto de estudo da Clara •
+      <a href="https://github.com/isaacof/agno-assistente-financeiro">isaacof/agno-assistente-financeiro</a></p>
+      <p class="rodape-pequeno">Os relatórios em data/docs/ são exemplos fictícios. Cotações e notícias dependem de serviços externos.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -50,11 +50,16 @@ def cmd_check() -> int:
 
 def cmd_ingest() -> int:
     s = get_settings()
+    # Embeddings locais (padrão) não precisam de chave; só o modo OpenAI exige.
     if not s.rag_available:
-        print("ERRO: OPENAI_API_KEY não configurada — embeddings são necessários para ingerir.")
-        print("Copie .env.example para .env e preencha OPENAI_API_KEY.")
+        print("ERRO: EMBEDDINGS_PROVIDER=openai exige OPENAI_API_KEY.")
+        print("Sem chave, use o padrão EMBEDDINGS_PROVIDER=local (grátis).")
         return 1
-    knowledge = build_knowledge(s)
+    try:
+        knowledge = build_knowledge(s)
+    except Exception as exc:  # noqa: BLE001 - mostrar o erro real
+        print(f"ERRO ao preparar o RAG: {exc}")
+        return 1
     arquivos = ingest_docs(knowledge, s)
     if not arquivos:
         print("Nenhum documento em data/docs/.")
@@ -73,7 +78,8 @@ def cmd_pergunta(pergunta: str) -> int:
     s = get_settings()
     if not s.llm_available:
         print("ERRO: nenhuma chave de modelo configurada.")
-        print("Defina GROQ_API_KEY (MODEL_PROVIDER=groq) ou OPENAI_API_KEY (MODEL_PROVIDER=openai) no .env.")
+        print("Defina GROQ_API_KEY (MODEL_PROVIDER=groq, plano gratuito) ou")
+        print("use MODEL_PROVIDER=ollama (local, grátis, sem chave).")
         return 1
     team = build_team(s)
     team.print_response(pergunta, stream=True)

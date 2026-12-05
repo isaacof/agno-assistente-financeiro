@@ -37,8 +37,8 @@ def run_demo() -> int:
         print(f"   Caixa de saída: {messenger.listar()}")
 
     print("\n4) O que precisa de chave (não executado aqui)")
-    print("   - Perguntas ao Team/LLM: GROQ_API_KEY")
-    print("   - RAG (ingestão/busca): OPENAI_API_KEY")
+    print("   - Perguntas ao Team/LLM: GROQ_API_KEY (grátis) ou Ollama local")
+    print("   - RAG (ingestão/busca): nada — embeddings locais, grátis")
     print("   - Google Calendar: credentials.json")
     print("   - Slack: SLACK_TOKEN")
     print("\nDemo offline concluída com sucesso.")

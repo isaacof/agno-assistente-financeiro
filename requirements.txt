@@ -1,0 +1,17 @@
+# Dependências do Hugging Face Space (espelho de pyproject.toml, sem os
+# extras google/ollama — o Space usa Groq via Secrets e a agenda fica
+# em modo degradado, como no projeto local).
+agno==3.3.0
+chromadb>=1.0
+sqlalchemy[asyncio]>=2.0
+pydantic-settings>=2.0
+python-dotenv>=1.0
+yfinance>=0.2
+tavily-python>=0.5
+groq>=1.0
+openai>=1.0
+ddgs>=9.0
+slack-sdk>=3.0
+pypdf>=7.0
+chonkie[semantic]>=1.0
+gradio>=5.0
