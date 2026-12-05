@@ -1,0 +1,23 @@
+# Ambiente virtual e caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+
+# Segredos e credenciais — NUNCA versionar
+.env
+credentials.json
+token.json
+*.pem
+*.key
+
+# Dados locais (gerados em runtime) — os docs de exemplo em data/docs/ SÃO versionados
+data/*.db
+data/*.db-journal
+data/chromadb/
+data/messenger.db
+tmp/
+
+# Sistema
+.DS_Store

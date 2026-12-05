@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agno-assistente-financeiro"
+version = "0.1.0"
+description = "Assistente financeiro multiagente com Agno: Team, RAG com ChromaDB, SQLite, Google Calendar e mensagens."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Clara" }]
+dependencies = [
+    "agno==3.3.0",
+    "chromadb>=1.0",
+    "sqlalchemy[asyncio]>=2.0",
+    "pydantic-settings>=2.0",
+    "python-dotenv>=1.0",
+    "yfinance>=0.2",
+    "tavily-python>=0.5",
+    # Dependências opcionais do Agno, exigidas pelas tools usadas (ver README):
+    "groq>=1.0",  # modelo Groq
+    "openai>=1.0",  # modelo OpenAI + OpenAIEmbedder
+    "ddgs>=9.0",  # DuckDuckGoTools (o pacote antigo duckduckgo-search não serve no Agno 3.3)
+    "slack-sdk>=3.0",  # SlackTools
+    "pypdf>=7.0",  # PDFReader (para PDFs futuros)
+    "chonkie[semantic]>=1.0",  # SemanticChunking
+]
+
+[project.optional-dependencies]
+google = [
+    "google-api-python-client>=2.0",
+    "google-auth>=2.0",
+    "google-auth-oauthlib>=1.0",
+]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
