@@ -23,10 +23,17 @@ Código-fonte: https://github.com/isaacof/agno-assistente-financeiro
 
 1. Crie um Space em https://huggingface.co/new-space (SDK **Gradio**,
    hardware **CPU basic — gratuito**).
-2. Suba os arquivos do repositório (ou conecte o repositório GitHub).
-3. Em **Settings → Secrets**, adicione `GROQ_API_KEY` com a chave
+2. Suba os arquivos do repositório para o Space (pela página do Space,
+   Files → Add file, ou conectando o repositório GitHub).
+3. **Passo obrigatório:** o Space só sabe o que rodar pelo `README.md`
+   dele — e a configuração está no bloco no topo **deste arquivo**
+   (SDK Gradio, `app_file: huggingface_app.py`). Se você conectou o
+   repositório GitHub, o `README.md` da raiz do repositório não tem
+   essa configuração: abra o README do Space para editar e cole o
+   conteúdo deste arquivo (`spaces/README.md`).
+4. Em **Settings → Secrets**, adicione `GROQ_API_KEY` com a chave
    gratuita da Groq (console.groq.com). **Nunca** coloque a chave no código.
-4. Sem a chave, o chat explica o que falta e as ferramentas offline
+5. Sem a chave, o chat explica o que falta e as ferramentas offline
    continuam funcionando.
 
 > O plano gratuito do Space (CPU) **dorme quando fica sem uso** e pode

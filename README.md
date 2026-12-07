@@ -72,9 +72,16 @@ UI recusa subir em `0.0.0.0`.
 
 1. Crie uma conta gratuita em https://huggingface.co e um Space em
    https://huggingface.co/new-space (SDK **Gradio**, hardware **CPU basic — gratuito**).
-2. Suba os arquivos deste repositório para o Space (ou conecte o repositório GitHub).
-3. Use o arquivo `spaces/README.md` como o README do Space (ele já aponta
-   para `huggingface_app.py` e declara o SDK Gradio).
+2. Suba os arquivos deste repositório para o Space. Dá para enviar os
+   arquivos pela página do Space (Files → Add file) ou conectar o
+   repositório GitHub nas configurações do Space.
+3. **Passo obrigatório:** o Space só sabe o que rodar pelo `README.md`
+   dele — e a configuração (SDK Gradio, `app_file: huggingface_app.py`)
+   está no arquivo `spaces/README.md` deste repositório. Abra o README
+   do Space para editar e **substitua o conteúdo inteiro pelo conteúdo
+   de `spaces/README.md`**. Só conectar o repositório GitHub **não**
+   configura o Space, porque o `README.md` da raiz do repositório não
+   tem essa configuração.
 4. Em **Settings → Secrets** do Space, adicione `GROQ_API_KEY` com a chave
    gratuita da Groq. **Nunca** coloque a chave no código nem no repositório.
 5. O Space sobe sozinho e dá um link (`https://huggingface.co/spaces/<você>/<space>`)
