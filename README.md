@@ -52,9 +52,21 @@ cp .env.example .env        # coloque só a GROQ_API_KEY (grátis)
 
 A UI tem chat com a equipe, ferramentas offline (cálculos e carteira, sem
 chave) e o status da configuração. Sem `GROQ_API_KEY`, o chat explica o
-que falta e as ferramentas offline continuam funcionando. No celular,
-abra o endereço da UI no navegador enquanto estiver na mesma rede Wi-Fi
-do PC (troque `localhost` pelo IP do PC).
+que falta e as ferramentas offline continuam funcionando.
+
+**Por padrão a UI escuta só em localhost (127.0.0.1)** — ninguém na rede
+alcança a UI. Para abrir no celular na mesma rede Wi-Fi, defina no `.env`
+as três linhas (senha obrigatória para expor na rede):
+
+```bash
+GRADIO_SERVER_NAME=0.0.0.0
+GRADIO_USER=clara
+GRADIO_PASSWORD=<redacted>
+```
+
+Depois abra no celular o IP do PC com a porta 7860
+(`http://<IP-do-PC>:7860`) e entre com o usuário e a senha. Sem senha, a
+UI recusa subir em `0.0.0.0`.
 
 ### Hugging Face Spaces (grátis, para usar do celular e do PC)
 
@@ -99,7 +111,7 @@ flowchart TD
     T --> N["analista_noticias\nDuckDuckGoTools (+ Tavily)"]
     T --> A["agendador\nGoogleCalendarTools"]
     T --> M["mensageiro\nSlackTools + offline local"]
-    R --> K["Knowledge\nChromaDB persistente\nembeddings text-embedding-3-small"]
+    R --> K["Knowledge\nChromaDB persistente\nembeddings locais ONNX\nall-MiniLM-L6-v2"]
     K --> D["data/docs/*.md\nrelatórios de EXEMPLO"]
     C --> P["PortfolioStore\nSQLite: holdings"]
     M --> O["OfflineMessenger\nSQLite: outbox"]

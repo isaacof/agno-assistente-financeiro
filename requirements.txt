@@ -2,7 +2,14 @@
 # extras google/ollama — o Space usa Groq via Secrets e a agenda fica
 # em modo degradado, como no projeto local).
 agno==3.3.0
-chromadb>=1.0
+# Teto <2.0: sem ele, uma instalação limpa puxaria qualquer versão futura
+# sem revisão. Atenção: em 2026-12-06 não existe release corrigido das
+# CVEs do servidor HTTP do ChromaDB (ex.: CVE-2026-45829, CVSS 10.0) —
+# monitorar GHSA-f4j7-r4q5-qw2c e subir o pin quando houver fix. Este
+# projeto NÃO roda o servidor Chroma (só o cliente embarcado persistente),
+# então as CVEs não são exploráveis aqui; nunca rode `chroma run` nem
+# exponha o servidor HTTP do ChromaDB.
+chromadb>=1.0,<2.0
 sqlalchemy[asyncio]>=2.0
 pydantic-settings>=2.0
 python-dotenv>=1.0

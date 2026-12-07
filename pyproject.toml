@@ -12,7 +12,9 @@ license = { text = "MIT" }
 authors = [{ name = "Clara" }]
 dependencies = [
     "agno==3.3.0",
-    "chromadb>=1.0",
+    # Teto <2.0 + vigilância: ver o comentário em requirements.txt (CVEs do
+    # servidor HTTP do ChromaDB; este projeto usa só o cliente embarcado).
+    "chromadb>=1.0,<2.0",
     "sqlalchemy[asyncio]>=2.0",
     "pydantic-settings>=2.0",
     "python-dotenv>=1.0",

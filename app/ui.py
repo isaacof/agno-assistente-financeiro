@@ -271,12 +271,30 @@ def build_ui() -> gr.Blocks:
 
 
 def launch() -> None:
-    """Sobe a UI. Porta via env PORT (o HF Spaces define 7860)."""
+    """Sobe a UI.
+
+    Por padrão escuta só em localhost (127.0.0.1) — ninguém na rede
+    alcança a UI. Para abrir no celular na mesma rede Wi-Fi, defina
+    GRADIO_SERVER_NAME=0.0.0.0 *e* GRADIO_USER/GRADIO_PASSWORD no .env;
+    sem senha, subir em 0.0.0.0 é recusado. Porta via env PORT (o HF
+    Spaces define 7860; o Space usa huggingface_app.py, não esta função).
+    """
     demo = build_ui()
+    server_name = os.environ.get("GRADIO_SERVER_NAME", "127.0.0.1")
+    auth_user = os.environ.get("GRADIO_USER")
+    auth_pass = os.environ.get("GRADIO_PASSWORD")
+    auth = (auth_user, auth_pass) if auth_user and auth_pass else None
+    if server_name == "0.0.0.0" and auth is None:
+        raise RuntimeError(
+            "A UI está configurada para escutar em 0.0.0.0 sem senha. "
+            "Defina GRADIO_USER e GRADIO_PASSWORD no .env, ou remova "
+            "GRADIO_SERVER_NAME para voltar ao padrão (127.0.0.1)."
+        )
     demo.launch(
-        server_name="0.0.0.0",
+        server_name=server_name,
         server_port=int(os.environ.get("PORT", "7860")),
         share=False,
+        auth=auth,
         theme=gr.themes.Soft(primary_hue="emerald", secondary_hue="teal"),
     )
 
