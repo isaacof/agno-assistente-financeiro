@@ -54,6 +54,14 @@ class PortfolioStore:
         self.engine = get_portfolio_engine(db_path)
         self._Session = sessionmaker(bind=self.engine, future=True)
 
+    def fechar(self) -> None:
+        """Fecha as conexões do pool.
+
+        Necessário no Windows: um arquivo SQLite aberto não pode ser apagado,
+        então diretórios temporários falham no cleanup sem este dispose.
+        """
+        self.engine.dispose()
+
     def adicionar(self, ticker: str, quantidade: float, preco_medio: float) -> dict:
         if quantidade <= 0 or preco_medio < 0:
             raise ValueError("quantidade deve ser > 0 e preco_medio >= 0")

@@ -9,6 +9,7 @@ ligado quando SLACK_TOKEN existe; sem token, o agente avisa e usa o offline.
 from __future__ import annotations
 
 import sqlite3
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -32,7 +33,7 @@ class OfflineMessenger:
     def __init__(self, db_path: str | Path):
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             conn.execute(_SCHEMA)
             conn.commit()
 
@@ -40,7 +41,7 @@ class OfflineMessenger:
         if not destinatario or not mensagem:
             raise ValueError("destinatario e mensagem são obrigatórios")
         agora = datetime.now(timezone.utc).isoformat()
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             cur = conn.execute(
                 "INSERT INTO outbox (canal, destinatario, mensagem, criado_em) VALUES (?, ?, ?, ?)",
                 (canal, destinatario, mensagem, agora),
@@ -57,7 +58,7 @@ class OfflineMessenger:
         }
 
     def listar(self, limite: int = 10) -> list[dict]:
-        with sqlite3.connect(self.db_path) as conn:
+        with closing(sqlite3.connect(self.db_path)) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
                 "SELECT id, canal, destinatario, mensagem, criado_em, status"

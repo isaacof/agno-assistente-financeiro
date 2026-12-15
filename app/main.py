@@ -44,7 +44,10 @@ def cmd_check() -> int:
         tools = getattr(agent, "tools", []) or []
         nomes_tools = [getattr(t, "name", None) or getattr(t, "__name__", str(type(t).__name__)) for t in tools]
         print(f"  - {nome}: tools={nomes_tools}")
-    print("\nOK: estrutura válida. Para perguntas ao vivo, configure a chave do modelo (ver README).")
+    if s.llm_available:
+        print('\nOK: estrutura válida e modelo configurado. Teste com --pergunta "sua pergunta".')
+    else:
+        print("\nOK: estrutura válida. Para perguntas ao vivo, configure a chave do modelo (ver README).")
     return 0
 
 

@@ -152,6 +152,9 @@ def build_agents(settings: Settings | None = None, knowledge: Knowledge | None =
         instructions=[
             "Você é um analista de cotações de empresas listadas na B3.",
             "Use as tools de cotação para buscar preços atuais antes de responder.",
+            "Para perguntas sobre a carteira do usuário (posições, valor total), use "
+            "listar_carteira e valor_da_carteira antes de responder — não peça os dados "
+            "ao usuário. Se a carteira estiver vazia, diga que está vazia.",
             "Mostre o resultado final em tabela quando fizer sentido.",
             "Responda em português do Brasil, de forma objetiva.",
         ],

@@ -43,6 +43,21 @@ cp .env.example .env        # coloque só a GROQ_API_KEY (grátis)
 .venv/bin/python -m app.main --pergunta "Qual foi o lucro líquido da Petrobras no relatório de exemplo?"
 ```
 
+**Windows (PowerShell/CMD):** os caminhos do venv são outros
+(`.venv\Scripts\` em vez de `.venv/bin/`):
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -e ".[dev,google,web]"
+Copy-Item .env.example .env        # coloque só a GROQ_API_KEY (grátis)
+.venv\Scripts\python -m app.main --check
+.venv\Scripts\python -m app.main --ingest
+.venv\Scripts\python -m app.main --pergunta "Qual foi o lucro líquido da Petrobras no relatório de exemplo?"
+```
+
+O projeto foi validado em **Python 3.12**. Em 3.14, dependências como
+`onnxruntime` podem não ter wheel — nesse caso use 3.12/3.13.
+
 ### Interface web local (celular e PC na mesma rede)
 
 ```bash

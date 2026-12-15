@@ -14,7 +14,8 @@ def test_defaults():
 def test_sem_chaves_por_padrao(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    s = Settings()
+    # Isola do .env real do projeto: o teste valida os padrões sem chave.
+    s = Settings(_env_file=None)
     assert s.llm_available is False
     # RAG agora é grátis por padrão (embeddings locais): funciona sem chave.
     assert s.embeddings_provider == "local"

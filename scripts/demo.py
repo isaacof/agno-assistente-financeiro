@@ -29,6 +29,7 @@ def run_demo() -> int:
         store.adicionar("VALE3", 50, 62.00)
         print(f"   Posições: {store.listar()}")
         print(f"   Valor da carteira: {store.valor_total()}")
+        store.fechar()  # libera o portfolio.db antes do cleanup do diretório
 
         print("\n3) Mensageiro offline (SQLite, banco temporário da demo)")
         messenger = OfflineMessenger(Path(tmp) / "messenger.db")

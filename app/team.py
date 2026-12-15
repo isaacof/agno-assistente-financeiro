@@ -42,6 +42,8 @@ def build_team(settings: Settings | None = None) -> Team:
             "Você é o coordenador da Equipe Financeira. Entenda o pedido do usuário e delegue ao especialista certo.",
             "Para balanço, DRE, lucro líquido, CAPEX e relatórios, use o analista_relatorios (base de conhecimento).",
             "Para cotações, preços e variação de ativos, use o analista_cotacoes.",
+            "Para posições e valor da carteira do usuário, use o analista_cotacoes "
+            "(ele tem as tools de carteira) — não peça os dados ao usuário.",
             "Para notícias sobre empresas, use o analista_noticias.",
             "Para agendar, remarcar ou consultar compromissos, use o agendador.",
             "Para enviar um resumo ou aviso ao usuário, use o mensageiro.",
