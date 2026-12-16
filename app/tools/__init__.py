@@ -9,6 +9,7 @@ from app.tools.portfolio import (
     remover_posicao,
     valor_da_carteira,
 )
+from app.tools.quotes import cotacao_completa
 
 __all__ = [
     "celsius_para_fahrenheit",
@@ -19,6 +20,7 @@ __all__ = [
     "listar_carteira",
     "remover_posicao",
     "valor_da_carteira",
+    "cotacao_completa",
     "enviar_mensagem_offline",
     "listar_mensagens_enviadas",
 ]

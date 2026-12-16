@@ -17,17 +17,18 @@ from agno.knowledge.knowledge import Knowledge
 from agno.models.groq import Groq
 from agno.models.openai import OpenAIChat
 from agno.tools.duckduckgo import DuckDuckGoTools
-from agno.tools.yfinance import YFinanceTools
 
 from app.config import Settings, get_settings
 from app.db import get_agno_db
 from app.knowledge import build_knowledge
+from app.tools.yfinance_b3 import YFinanceB3Tools
 from app.tools import (
     adicionar_posicao,
     buscar_posicao,
     calcular_juros_compostos,
     calcular_variacao_percentual,
     celsius_para_fahrenheit,
+    cotacao_completa,
     listar_carteira,
     listar_mensagens_enviadas,
     enviar_mensagem_offline,
@@ -154,13 +155,18 @@ def build_agents(settings: Settings | None = None, knowledge: Knowledge | None =
         instructions=[
             "Você é um analista de cotações de empresas listadas na B3.",
             "Use as tools de cotação para buscar preços atuais antes de responder.",
+            "Para cotação com variação do dia, use cotacao_completa: uma chamada "
+            "traz preço, fechamento anterior, variação em reais e em percentual. "
+            "Use get_current_stock_price apenas quando precisar só do preço.",
+            "Ativos da B3 usam o sufixo .SA no Yahoo Finance (PETR4.SA, VALE3.SA); "
+            "a tool já normaliza o código, mas use esse formato quando souber o ticker.",
             "Para perguntas sobre a carteira do usuário (posições, valor total), use "
             "listar_carteira e valor_da_carteira antes de responder — não peça os dados "
             "ao usuário. Se a carteira estiver vazia, diga que está vazia.",
             "Mostre o resultado final em tabela quando fizer sentido.",
             "Responda em português do Brasil, de forma objetiva.",
         ],
-        tools=[YFinanceTools(), calcular_variacao_percentual, listar_carteira, valor_da_carteira],
+        tools=[cotacao_completa, YFinanceB3Tools(), calcular_variacao_percentual, listar_carteira, valor_da_carteira],
         **base,
     )
 
