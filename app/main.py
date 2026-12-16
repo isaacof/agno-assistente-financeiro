@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import uuid
 
 from app.agents import build_agents
 from app.config import get_settings, status_report
@@ -96,7 +97,17 @@ def cmd_interativo() -> int:
         return 1
     team = build_team(s)
     print("Assistente Financeiro — digite 'sair' para encerrar.\n")
-    team.cli_app(stream=True)
+    try:
+        team.cli_app(
+            stream=True,
+            session_id=f"cli-{uuid.uuid4().hex[:8]}",
+            # O padrão do Agno é ["exit", "quit", "bye"]; inclui "sair",
+            # que é o comando anunciado ao usuário em português.
+            exit_on=["sair", "exit", "quit", "bye"],
+        )
+    except (EOFError, KeyboardInterrupt):
+        print("\nEncerrado.")
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

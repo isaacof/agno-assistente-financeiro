@@ -22,6 +22,7 @@ nenhum além do provedor de LLM configurado.
 from __future__ import annotations
 
 import os
+import uuid
 
 import gradio as gr
 
@@ -35,6 +36,10 @@ from app.tools.custom import (
 )
 
 _TEAM = None
+# Sessão do chat: fixa durante a execução da UI, para o Team lembrar o
+# histórico da conversa (o Gradio mantém o histórico visual; o Agno mantém
+# o contexto no banco). Reiniciar a UI começa uma conversa nova.
+_UI_SESSION_ID = f"ui-{uuid.uuid4().hex[:8]}"
 
 
 def _get_team():
@@ -88,7 +93,7 @@ def responder_chat(mensagem: str, historico: list) -> str:
         )
     try:
         team = _get_team()
-        saida = team.run(mensagem)
+        saida = team.run(mensagem, session_id=_UI_SESSION_ID)
         conteudo = getattr(saida, "content", None) or str(saida)
         return conteudo
     except Exception as exc:  # noqa: BLE001 - mostrar o erro na UI
