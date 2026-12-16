@@ -145,7 +145,7 @@ flowchart TD
 | Pedido | Especialista | Ferramentas |
 | --- | --- | --- |
 | Balanço, DRE, lucro, CAPEX, relatórios | `analista_relatorios` | RAG (`search_knowledge=True`) |
-| Cotação, preço, variação, carteira | `analista_cotacoes` | `YFinanceTools`, carteira SQLite, `calcular_variacao_percentual` |
+| Cotação, preço, variação, carteira (listar/valor) | `analista_cotacoes` | `YFinanceTools`, `calcular_variacao_percentual`, `listar_carteira`, `valor_da_carteira` |
 | Notícias de empresas | `analista_noticias` | `TavilyTools` se houver `TAVILY_API_KEY`; senão `DuckDuckGoTools` (news) |
 | Agendar / remarcar / ver agenda | `agendador` | `GoogleCalendarTools` |
 | Enviar resumo / aviso | `mensageiro` | `SlackTools` ou mensageiro offline |
@@ -246,9 +246,11 @@ Nenhum segredo vai para o git: `.env`, `credentials.json`, `token.json`,
    agêntica (`enable_agentic_memory`, `update_memory_on_run`,
    `add_memories_to_context`, quando suportados pela versão instalada).
 2. **Carteira própria** — SQLAlchemy em `data/portfolio.db`, tabela
-   `holdings` (ticker, quantidade, preço médio), exposta como tools
-   (`adicionar_posicao`, `listar_carteira`, `buscar_posicao`,
-   `remover_posicao`, `valor_da_carteira`).
+   `holdings` (ticker, quantidade, preço médio). As tools de leitura
+   (`listar_carteira`, `buscar_posicao`, `valor_da_carteira`) estão no
+   agente de cotações; as de escrita (`adicionar_posicao`,
+   `remover_posicao`) ficam na aba **Ferramentas offline** da UI e nos
+   testes, para o chat não alterar posições por engano.
 3. **Mensageiro offline** — SQLite em `data/messenger.db`, tabela `outbox`.
 
 ## Correções de API (arquivos antigos → Agno 3.3.0)

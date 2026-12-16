@@ -6,11 +6,20 @@ como descrição da tool. Retornos são dict/list (serializáveis em JSON).
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from app.config import get_settings
 from app.db import get_portfolio_store
 
 
+@lru_cache(maxsize=1)
 def _store():
+    """Uma única instância para o processo.
+
+    Antes, cada chamada de tool criava um engine SQLAlchemy novo e nunca o
+    fechava: em uso longo (UI) isso acumulava conexões e mantinha o arquivo
+    aberto. O cache evita a criação repetida; o processo fecha ao encerrar.
+    """
     return get_portfolio_store(get_settings())
 
 
