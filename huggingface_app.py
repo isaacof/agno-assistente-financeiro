@@ -9,9 +9,9 @@ A chave da Groq vai em **Settings → Secrets** do Space, como `GROQ_API_KEY`
 e as ferramentas offline continuam funcionando.
 """
 
-from app.ui import build_ui
+from app.ui import CSS, THEME, build_ui
 
 demo = build_ui()
 
 if __name__ == "__main__":
-    demo.launch()
+    demo.launch(theme=THEME, css=CSS)

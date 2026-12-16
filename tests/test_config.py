@@ -4,7 +4,9 @@ from app.config import Settings
 
 
 def test_defaults():
-    s = Settings()
+    # Isola do .env real: este teste valida os padrões do código, não a
+    # configuração local de quem roda os testes.
+    s = Settings(_env_file=None)
     assert s.model_provider == "groq"
     assert s.model_id == "openai/gpt-oss-20b"
     assert s.timezone == "America/Sao_Paulo"

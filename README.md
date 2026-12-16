@@ -19,12 +19,12 @@ assinatura. O que é grátis, o que não é, e o limite honesto de cada um:
 
 | Recurso | Opção grátis (padrão) | Limite honesto |
 | --- | --- | --- |
-| LLM — chat com a equipe | Groq, plano gratuito (`GROQ_API_KEY`) | Tem limites de uso (requisições/tokens por minuto e por dia); os números mudam — confira no console da Groq. Se estourar, a API devolve erro de limite e basta esperar. |
+| LLM — chat com a equipe | Groq, plano gratuito (`GROQ_API_KEY`) | Limite medido nesta conta (dez/2026): **100 requisições/dia por modelo** (e ~8.000 tokens/min). O limite é **por modelo**: se o `gpt-oss-20b` esgotar, troque `MODEL_ID` para `openai/gpt-oss-120b` e reinicie a UI — a cota é separada. A UI avisa quando a cota acaba e quando ela reinicia. |
 | LLM — 100% local | Ollama (`MODEL_PROVIDER=ollama`, modelo `llama3.1:8b`) | Precisa instalar o Ollama, baixar o modelo (~4,7 GB) e ter RAM/CPU; responde mais devagar que a nuvem e não usa a internet. |
 | RAG — embeddings | Modelo ONNX local `all-MiniLM-L6-v2` (384 dimensões) | Download único de ~80 MB na primeira ingestão; depois, tudo offline. |
 | Interface web | Gradio local (`python -m app.ui`) ou Hugging Face Spaces (CPU gratuito) | O Space gratuito **dorme quando fica sem uso** e demora alguns segundos para acordar. |
 | Site de demonstração | GitHub Pages (grátis) | **Site estático: não roda o agente Python.** É só a vitrine + demo de cálculos offline (abaixo). |
-| Cotações e notícias | YFinance e DuckDuckGo (gratuitos) | Dependem dos serviços externos. |
+| Cotações e notícias | YFinance (cotações) e Tavily (notícias, grátis com chave) | Dependem dos serviços externos. Sem `TAVILY_API_KEY`, o agente de notícias cai para o DuckDuckGo. |
 | Agenda e Slack | Google Calendar e Slack (contas gratuitas) | Opcionais; sem eles, o projeto degrada com elegância. |
 
 **Não precisa mais de chave paga da OpenAI:** a OpenAI virou opcional
@@ -65,9 +65,12 @@ O projeto foi validado em **Python 3.12**. Em 3.14, dependências como
 .venv/bin/python -m app.ui        # ou: make ui — abre em http://localhost:7860
 ```
 
-A UI tem chat com a equipe, ferramentas offline (cálculos e carteira, sem
-chave) e o status da configuração. Sem `GROQ_API_KEY`, o chat explica o
-que falta e as ferramentas offline continuam funcionando.
+A UI tem barra lateral com o status e quatro abas: **Conversar** (chat
+com streaming e memória), **Carteira** (totais, tabela e adicionar/remover),
+**Mercado** (cotações da B3 via Yahoo Finance) e **Status e RAG**. O chat
+mantém o contexto até você clicar em **Nova conversa**; recarregar a página
+também começa uma conversa nova. Sem `GROQ_API_KEY`, o chat explica o que
+falta e carteira/mercado continuam funcionando.
 
 **Por padrão a UI escuta só em localhost (127.0.0.1)** — ninguém na rede
 alcança a UI. Para abrir no celular na mesma rede Wi-Fi, defina no `.env`
@@ -145,10 +148,16 @@ flowchart TD
 | Pedido | Especialista | Ferramentas |
 | --- | --- | --- |
 | Balanço, DRE, lucro, CAPEX, relatórios | `analista_relatorios` | RAG (`search_knowledge=True`) |
-| Cotação, preço, variação, carteira (listar/valor) | `analista_cotacoes` | `YFinanceTools`, `calcular_variacao_percentual`, `listar_carteira`, `valor_da_carteira` |
+| Cotação, preço, variação, carteira (listar/valor) | `analista_cotacoes` | `cotacao_completa`, `YFinanceB3Tools`, `calcular_variacao_percentual`, `listar_carteira`, `valor_da_carteira` |
 | Notícias de empresas | `analista_noticias` | `TavilyTools` se houver `TAVILY_API_KEY`; senão `DuckDuckGoTools` (news) |
 | Agendar / remarcar / ver agenda | `agendador` | `GoogleCalendarTools` |
 | Enviar resumo / aviso | `mensageiro` | `SlackTools` ou mensageiro offline |
+
+`cotacao_completa` e `YFinanceB3Tools` normalizam o ticker da B3 para o
+formato do Yahoo Finance (`PETR4` → `PETR4.SA`) e devolvem preço,
+fechamento anterior e variação em uma única chamada. Sem essa
+normalização, o Yahoo respondia 404 e o agente dizia que não tinha a
+cotação — mesmo com a internet funcionando.
 
 ## Estrutura do projeto
 
@@ -161,7 +170,7 @@ agno-assistente-financeiro/
 │   ├── agents.py          # os 5 agentes especialistas (Groq/OpenAI/Ollama)
 │   ├── team.py            # Team coordenador
 │   ├── main.py            # CLI: --check / --ingest / --demo / --pergunta / --interativo
-│   ├── ui.py              # interface web Gradio (chat + ferramentas offline + status)
+│   ├── ui.py              # interface web Gradio (chat + carteira + mercado + status)
 │   └── tools/
 │       ├── custom.py      # celsius_para_fahrenheit, calcular_variacao_percentual, juros compostos
 │       ├── portfolio.py   # tools da carteira (adicionar/listar/buscar/remover/valor)
@@ -277,14 +286,23 @@ para o código não quebrar numa próxima versão do Agno.
 
 ## Interface web (Gradio)
 
-`app/ui.py` — 3 abas, em pt-BR:
+`app/ui.py` — barra lateral + 4 abas, em pt-BR:
 
-1. **Conversar com a Equipe** — chat com o Team. Precisa de LLM (Groq
-   gratuito ou Ollama local); sem ele, a aba explica o que falta.
-2. **Ferramentas offline** — conversão de temperatura, variação %,
-   juros compostos e carteira SQLite. Funcionam sem chave e sem rede.
-3. **Status e RAG** — o que está configurado e o botão de ingestão dos
+1. **Conversar** — chat com o Team, com streaming token a token e memória
+   da conversa (o Gradio mostra o histórico; o Agno guarda o contexto no
+   SQLite). A sessão é por aba do navegador; **Nova conversa** zera o
+   contexto. Precisa de LLM (Groq gratuito ou Ollama local); sem ele, a
+   aba explica o que falta.
+2. **Carteira** — totais (investido, posições, ticket médio), tabela de
+   posições e formulários para adicionar/remover. 100% local, sem chave
+   e sem rede.
+3. **Mercado** — cotações da B3 em lote via Yahoo Finance (yfinance), com
+   variação do dia. Aceita B3 (`PETR4`) e EUA (`AAPL`); depende de rede.
+4. **Status e RAG** — o que está configurado e o botão de ingestão dos
    documentos de exemplo (embeddings locais, grátis).
+
+Os cálculos offline (Celsius→Fahrenheit, variação % e juros compostos)
+continuam disponíveis em `app/tools/custom.py` e nos testes.
 
 ```bash
 .venv/bin/pip install -e ".[web]"
