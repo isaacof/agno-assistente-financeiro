@@ -92,6 +92,8 @@ def _base_kwargs(settings: Settings, db) -> dict:
         "db": db,
         "add_history_to_context": True,
         "num_history_runs": 3,
+        # Dá a data/hora atual ao agente: evita tratar notícia antiga como recente.
+        "add_datetime_to_context": True,
         "markdown": True,
     }
     kwargs.update(_memory_kwargs(Agent))
@@ -169,9 +171,14 @@ def build_agents(settings: Settings | None = None, knowledge: Knowledge | None =
             "Você é um pesquisador de notícias.",
             "Use suas tools de busca para encontrar informações na web sobre empresas listadas na B3.",
             "Dê a data da notícia e a fonte. Não apresente rumor como fato.",
+            "Se a busca não retornar notícias recentes, diga que não encontrou — "
+            "nunca apresente uma notícia antiga como se fosse recente.",
             "Responda em português do Brasil, de forma objetiva.",
         ],
-        tools=[DuckDuckGoTools(enable_search=False, enable_news=True), *tavily_tools],
+        # Com Tavily configurada, ela é a única fonte de busca: melhor qualidade
+        # e evita a busca duplicada/lenta (o DuckDuckGo falhava e o agente
+        # chegava a responder com notícia de 2024 como se fosse atual).
+        tools=[*tavily_tools] if tavily_tools else [DuckDuckGoTools(enable_search=False, enable_news=True)],
         **base,
     )
 

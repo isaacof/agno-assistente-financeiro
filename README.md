@@ -146,7 +146,7 @@ flowchart TD
 | --- | --- | --- |
 | Balanço, DRE, lucro, CAPEX, relatórios | `analista_relatorios` | RAG (`search_knowledge=True`) |
 | Cotação, preço, variação, carteira | `analista_cotacoes` | `YFinanceTools`, carteira SQLite, `calcular_variacao_percentual` |
-| Notícias de empresas | `analista_noticias` | `DuckDuckGoTools` (news), `TavilyTools` se houver chave |
+| Notícias de empresas | `analista_noticias` | `TavilyTools` se houver `TAVILY_API_KEY`; senão `DuckDuckGoTools` (news) |
 | Agendar / remarcar / ver agenda | `agendador` | `GoogleCalendarTools` |
 | Enviar resumo / aviso | `mensageiro` | `SlackTools` ou mensageiro offline |
 
@@ -215,7 +215,7 @@ cp .env.example .env   # preencha a GROQ_API_KEY gratuita (ver tabela abaixo)
 | Modelo Ollama (local, **grátis**) | `MODEL_PROVIDER=ollama` + Ollama instalado + `ollama pull llama3.1:8b` | sem o servidor Ollama rodando, o chat falha com erro explicando o que falta |
 | Modelo OpenAI (alternativa, **pago**) | `OPENAI_API_KEY` + `MODEL_PROVIDER=openai` | idem |
 | RAG (embeddings) | **nada — local por padrão** (`EMBEDDINGS_PROVIDER=local`) | `--ingest` funciona sem chave; só o modo `openai` exige `OPENAI_API_KEY` |
-| Notícias Tavily (opcional) | `TAVILY_API_KEY` | notícias usam só DuckDuckGo |
+| Notícias Tavily (opcional) | `TAVILY_API_KEY` | com chave, o agente de notícias usa só Tavily; sem chave, DuckDuckGo |
 | Slack (opcional) | `SLACK_TOKEN` | mensageiro usa só o offline local |
 | Google Calendar (opcional) | `credentials.json` (+ `token.json` gerado no 1º uso) | agente de agenda avisa que não está conectado e **não quebra** |
 
